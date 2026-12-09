@@ -1,5 +1,5 @@
 # ==============================================================================
-#  build.ps1 - AtiNAMatiC-Random (Windows, Visual Studio 2022 x64)
+#  build.ps1 - AtiNAMatiC-Random (Windows, Visual Studio 2022 or newer, x64)
 #   .\build.ps1                        build, install VST3 + CLAP system-wide, fill Installer\Bundle
 #   .\build.ps1 -NoInstall             build + fill Installer\Bundle only
 #   .\build.ps1 -NoInstall -Installer  also make Installer\Output\AtiNAMatiC-Random-<version>-Setup.exe
@@ -18,7 +18,7 @@ $version = (Select-String -Path "$root\CMakeLists.txt" -Pattern 'project\(AtiNAM
 $testsFlag = if ($Tests) { "ON" } else { "OFF" }
 
 Write-Host "`n==> Configuring $pluginName $version ..." -ForegroundColor Cyan
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 "-DRANDOM_BUILD_TESTS=$testsFlag" -Wno-dev
+cmake -S . -B build -A x64 "-DRANDOM_BUILD_TESTS=$testsFlag" -Wno-dev   # newest installed Visual Studio
 if ($LASTEXITCODE -ne 0) { throw "cmake configure failed" }
 
 Write-Host "`n==> Building Release ..." -ForegroundColor Cyan
