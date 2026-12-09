@@ -1,0 +1,22 @@
+# Build output
+build/
+build_*/
+build-*/
+*_log.txt
+Installer/Bundle/
+Installer/Output/
+Installer/AtiNAMatiC-Random.v.*
+
+# Shared checkouts (JUCE is also used by the TOOLS apps; CMake fetches what is missing)
+JUCE/
+ThirdParty/clap-juce-extensions/
+# Steinberg ASIO SDK: not redistributable, download it yourself (see CMakeLists.txt)
+ThirdParty/ASIOSDK/
+
+# Editor / OS
+.vscode/
+.vs/
+*.user
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,102 @@
+# Builds AtiNAMatiC-Random for Windows, macOS (universal) and Linux and attaches the installers
+# to the GitHub release for the tag. Runs on a pushed v* tag, or by hand:
+#   gh workflow run build -R atij666studio/atinamatic-random -f ref=v1.0.0 -f release=true
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag or branch to build (e.g. v1.0.0)"
+        required: true
+      release:
+        description: "Attach the files to the release for this tag"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-latest,   name: macOS }
+          - { os: ubuntu-22.04,   name: Linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: ASIO SDK (Windows standalone)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          try {
+            Invoke-WebRequest "https://www.steinberg.net/asiosdk" -OutFile asiosdk.zip -MaximumRedirection 10
+            Expand-Archive asiosdk.zip -DestinationPath $env:RUNNER_TEMP\asiosdk
+            $h = Get-ChildItem $env:RUNNER_TEMP\asiosdk -Recurse -Filter iasiodrv.h | Select-Object -First 1
+            "ASIO_SDK_PATH=$($h.Directory.Parent.FullName)" | Out-File $env:GITHUB_ENV -Append
+          } catch { Write-Warning "ASIO SDK download failed - the standalone builds without ASIO" }
+
+      - name: Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build + installer (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\build.ps1 -NoInstall -Installer
+
+      - name: Build + installer (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          bash ./build.sh
+          bash ./package-mac.sh
+
+      - name: Build + archive (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev libx11-dev \
+               libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev libgl1-mesa-dev libcurl4-openssl-dev
+          bash ./build.sh
+          bash ./package-linux.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AtiNAMatiC-Random-${{ matrix.name }}
+          path: |
+            Installer/Output/*.exe
+            Installer/Output/*.pkg
+            Installer/Output/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' || inputs.release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Attach to the release
+        run: |
+          ls -la dist
+          tag="${{ inputs.ref || github.ref_name }}"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" dist/* -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" dist/* -R "$GITHUB_REPOSITORY" --title "AtiNAMatiC-Random $tag" \
+              --notes "Install steps: https://atij666studio.github.io/atijstudio/plugins/atinamatic-random/ - not code-signed, see there for the first launch."
+          fi
