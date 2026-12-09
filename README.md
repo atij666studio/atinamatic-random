@@ -9,7 +9,7 @@ chosen to suit your genre: from your own library (NAM incl. A2, GuitarML, AIDA-X
 space IRs) or straight from TONE3000. Standalone app, VST3, CLAP and AU.
 
 - **Download:** [Releases](../../releases/latest) or the [website](https://atij666studio.github.io/atijstudio/plugins/atinamatic-random/)
-- **Manual:** [docs/AtiNAMatiC-Random-Manual.md](docs/AtiNAMatiC-Random-Manual.md)
+- **Manual:** [docs/AtiNAMatiC-Random-Manual.md](docs/AtiNAMatiC-Random-Manual.md) (PDF on every release)
 - **Changes:** [CHANGELOG.md](CHANGELOG.md)
 
 | System | Formats |

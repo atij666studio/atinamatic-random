@@ -45,10 +45,12 @@ jobs:
             "ASIO_SDK_PATH=$($h.Directory.Parent.FullName)" | Out-File $env:GITHUB_ENV -Append
           } catch { Write-Warning "ASIO SDK download failed - the standalone builds without ASIO" }
 
-      - name: Inno Setup
+      - name: Inno Setup + Python markdown (manual)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          python -m pip install --quiet markdown
 
       - name: Build + installer (Windows)
         if: runner.os == 'Windows'
@@ -75,6 +77,7 @@ jobs:
           name: AtiNAMatiC-Random-${{ matrix.name }}
           path: |
             Installer/Output/*.exe
+            Installer/Output/*.pdf
             Installer/Output/*.pkg
             Installer/Output/*.tar.gz
           if-no-files-found: error

@@ -4,6 +4,7 @@
 #   .\build.ps1 -NoInstall             build + fill Installer\Bundle only
 #   .\build.ps1 -NoInstall -Installer  also make Installer\Output\AtiNAMatiC-Random-<version>-Setup.exe
 #   .\build.ps1 -Tests <libraryRoot>   also build + run the smoke test (needs a test library)
+#  Needs Python 3 with the "markdown" package (the manual), and Edge or Chrome for its PDF.
 # ==============================================================================
 param(
     [switch]$NoInstall,
@@ -55,6 +56,12 @@ Copy-Item "$root\ThirdParty\RTNeural\LICENSE" "$bundle\notices\RTNeural-LICENSE.
 foreach ($f in "COPYING.MPL2", "COPYING.BSD", "COPYING.APACHE", "COPYING.MINPACK", "COPYING.README") {
     Copy-Item "$root\ThirdParty\eigen\$f" "$bundle\notices\eigen-$f.txt"
 }
+
+# The user manual: HTML in the installer, PDF next to the installers (attached to every release)
+& python "$root\tools\make_manual.py" "$root\docs\AtiNAMatiC-Random-Manual.md" --title "AtiNAMatiC-Random User Manual" `
+    --html "$bundle\AtiNAMatiC-Random-Manual.html" --accent "#7040c0" --ink "#1d1a26" `
+    $(if ($Installer) { "--pdf"; "$root\Installer\Output\$pluginName-$version-User-Manual.pdf" })
+if ($LASTEXITCODE -ne 0) { throw "manual build failed (needs Python with the 'markdown' package)" }
 
 if ($Installer) {
     $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"

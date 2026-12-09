@@ -77,17 +77,10 @@ Source: "{#Bundle}\notices\*"; \
     DestDir: "{#NoticesDir}"; \
     Flags: ignoreversion recursesubdirs createallsubdirs
 
-; Manual (optional — skip silently if not present)
-Source: "{#ProjectRoot}\docs\AtiNAMatiC-Random-Manual.md"; \
+; User manual (HTML, images embedded)
+Source: "{#Bundle}\AtiNAMatiC-Random-Manual.html"; \
     DestDir: "{autopf}\{#AppPublisher}\{#AppName}"; \
-    Flags: ignoreversion skipifsourcedoesntexist; \
-    Components: standalone vst3 clap
-
-; Manual screenshots (the manual links to images\*.png)
-Source: "{#ProjectRoot}\docs\images\*.png"; \
-    DestDir: "{autopf}\{#AppPublisher}\{#AppName}\images"; \
-    Flags: ignoreversion skipifsourcedoesntexist; \
-    Components: standalone vst3 clap
+    Flags: ignoreversion
 
 ; ---- Icons ---
 [Icons]
@@ -98,6 +91,7 @@ Name: "{group}\{#MyShortcutName}"; \
     WorkingDir: "{autopf}\{#AppPublisher}\{#AppName}"; \
     Components: standalone
 
+Name: "{group}\User manual"; Filename: "{autopf}\{#AppPublisher}\{#AppName}\AtiNAMatiC-Random-Manual.html"
 Name: "{group}\Third-party notices"; Filename: "{#NoticesDir}\THIRD-PARTY-NOTICES.txt"
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 
@@ -111,6 +105,8 @@ Name: "{autodesktop}\{#MyShortcutName}"; \
 
 ; 1.0.0 test builds installed under "Atij 666 Studio"
 [InstallDelete]
+Type: files;          Name: "{autopf}\{#AppPublisher}\{#AppName}\AtiNAMatiC-Random-Manual.md"
+Type: filesandordirs; Name: "{autopf}\{#AppPublisher}\{#AppName}\images"
 Type: filesandordirs; Name: "{autopf}\Atij 666 Studio\AtiNAMatiC-Random"
 Type: dirifempty;     Name: "{autopf}\Atij 666 Studio"
 Type: filesandordirs; Name: "{commonprograms}\Atij 666 Studio\AtiNAMatiC-Random"
